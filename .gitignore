@@ -1,0 +1,9 @@
+datos/
+*.db
+*.db-*
+*.key
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
