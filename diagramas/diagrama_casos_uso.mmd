@@ -1,69 +1,109 @@
-flowchart LR
-    actorAdmin["Administrador"]
-    actorAgent["Agente de ventas"]
-    actorClient["Cliente"]
-
-    subgraph Sistema["Sistema Viajes Aventura"]
-        login(["Iniciar sesión"])
-        registerClient(["Registrar cliente"])
-        registerAgent(["Registrar agente"])
-        manageUsers(["Consultar usuarios"])
-
-        listCatalog(["Consultar destinos y paquetes"])
-        manageDestinations(["Gestionar destinos"])
-        manageProviders(["Gestionar proveedores"])
-        manageServices(["Gestionar servicios"])
-        managePackages(["Gestionar paquetes"])
-        payProvider(["Pagar deuda a proveedor"])
-
-        createBooking(["Crear o solicitar reserva"])
-        viewBookings(["Consultar reservas"])
-        cancelBooking(["Cancelar reserva pendiente"])
-        registerPayment(["Registrar pago de cliente"])
-        manageDocuments(["Registrar y validar documentos"])
-        readyToTravel(["Marcar reserva lista para viajar"])
-
-        viewCommissions(["Consultar comisiones"])
-        settleCommissions(["Generar liquidaciones"])
-        viewAudit(["Consultar bitácora"])
-        viewHistory(["Consultar historial de pagos"])
+---
+title: Viajes Aventura — Casos de uso
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 17px
+  flowchart:
+    curve: linear
+    nodeSpacing: 25
+    rankSpacing: 32
+---
+flowchart TB
+    subgraph VISTAS["Viajes Aventura · Vistas por rol"]
+        direction LR
+        subgraph ADMIN["Administración"]
+            direction LR
+            A["«actor»<br/>Administrador"]
+            A1(["Iniciar sesión"])
+            A2(["Registrar agente"])
+            A3(["Consultar usuarios"])
+            A4(["Gestionar destinos"])
+            A5(["Gestionar proveedores y pagar deuda"])
+            A6(["Gestionar servicios"])
+            A7(["Gestionar paquetes"])
+            A8(["Consultar reservas y margen"])
+            A9(["Cancelar reserva pendiente"])
+            A10(["Consultar pagos de clientes"])
+            A11(["Consultar comisiones y liquidar sueldos"])
+            A12(["Consultar bitácora"])
+            A --- A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 & A10 & A11 & A12
+        end
+        subgraph AGENTE["Atención y ventas"]
+            direction LR
+            G["«actor»<br/>Agente de ventas"]
+            G1(["Iniciar sesión"])
+            G2(["Registrar cliente"])
+            G3(["Consultar destinos y paquetes"])
+            G4(["Crear reserva para cliente"])
+            G5(["Consultar reservas asignadas"])
+            G6(["Cancelar reserva pendiente"])
+            G7(["Registrar pago"])
+            G8(["Registrar, consultar y validar documentos"])
+            G9(["Marcar lista para viajar"])
+            G10(["Consultar comisiones propias"])
+            G --- G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8 & G9 & G10
+        end
+        subgraph CLIENTE["Autoservicio del cliente"]
+            direction LR
+            C["«actor»<br/>Cliente"]
+            C1(["Registrar cuenta"])
+            C2(["Iniciar sesión"])
+            C3(["Consultar destinos y paquetes"])
+            C4(["Solicitar reserva propia"])
+            C5(["Consultar reservas propias"])
+            C6(["Cancelar reserva pendiente"])
+            C --- C1 & C2 & C3 & C4 & C5 & C6
+        end
     end
 
-    actorAdmin --- login
-    actorAgent --- login
-    actorClient --- login
+    subgraph REL["Relaciones UML del proceso de reserva, pago y viaje"]
+        direction LR
+        subgraph R["Reserva"]
+            direction TB
+            R1(["Crear o solicitar reserva"])
+            R2(["Verificar cupos y cotización"])
+            R3(["Bloquear cupos"])
+            R4(["Cancelar reserva pendiente"])
+            R5(["Liberar cupos"])
+            R1 -.->|«include»| R2
+            R1 -.->|«include»| R3
+            R4 -.->|«include»| R5
+        end
+        subgraph P["Cobro"]
+            direction TB
+            P1(["Registrar pago"])
+            P2(["Validar monto y saldo"])
+            P3(["Confirmar reserva"])
+            P4(["Registrar deuda y comisión"])
+            P1 -.->|«include»| P2
+            P3 -.->|"«extend» (saldo = 0)"| P1
+            P3 -.->|«include»| P4
+        end
+        subgraph D["Documentación"]
+            direction TB
+            D1(["Validar documento"])
+            D2(["Comprobar vigencia y folio"])
+            D3(["Marcar lista para viajar"])
+            D4(["Comprobar pago y documentos vigentes"])
+            D1 -.->|«include»| D2
+            D3 -.->|«include»| D4
+        end
+    end
 
-    actorAdmin --- registerAgent
-    actorAdmin --- manageUsers
-    actorAdmin --- manageDestinations
-    actorAdmin --- manageProviders
-    actorAdmin --- manageServices
-    actorAdmin --- managePackages
-    actorAdmin --- payProvider
-    actorAdmin --- viewBookings
-    actorAdmin --- cancelBooking
-    actorAdmin --- settleCommissions
-    actorAdmin --- viewAudit
-    actorAdmin --- viewHistory
-    actorAdmin --- manageDocuments
-
-    actorAgent --- registerClient
-    actorAgent --- listCatalog
-    actorAgent --- createBooking
-    actorAgent --- viewBookings
-    actorAgent --- cancelBooking
-    actorAgent --- registerPayment
-    actorAgent --- manageDocuments
-    actorAgent --- readyToTravel
-    actorAgent --- viewCommissions
-
-    actorClient --- registerClient
-    actorClient --- listCatalog
-    actorClient --- createBooking
-    actorClient --- viewBookings
-    actorClient --- cancelBooking
-
-    createBooking -.-> viewBookings
-    registerPayment -.-> viewHistory
-    manageDocuments -.-> readyToTravel
-    settleCommissions -.-> viewCommissions
+    classDef admin fill:#E0ECFC,stroke:#1D4E89,color:#142C48,stroke-width:1.6px
+    classDef agente fill:#DFF5E9,stroke:#24754E,color:#143D2A,stroke-width:1.6px
+    classDef cliente fill:#FEE8D6,stroke:#A75B13,color:#61340C,stroke-width:1.6px
+    classDef actor fill:#FFFFFF,stroke:#334155,color:#162638,stroke-width:2px
+    classDef detalle fill:#F1E9FB,stroke:#6B43A0,color:#3C285B,stroke-width:1.7px
+    class A1,A2,A3,A4,A5,A6,A7,A8,A9,A10,A11,A12 admin
+    class G1,G2,G3,G4,G5,G6,G7,G8,G9,G10 agente
+    class C1,C2,C3,C4,C5,C6 cliente
+    class A,G,C actor
+    class R1,R2,R3,R4,R5,P1,P2,P3,P4,D1,D2,D3,D4 detalle
+    style ADMIN fill:#F5F9FF,stroke:#1D4E89
+    style AGENTE fill:#F4FBF7,stroke:#24754E
+    style CLIENTE fill:#FFF8F1,stroke:#A75B13
+    style VISTAS fill:#FFFFFF,stroke:#BAC6D2
+    style REL fill:#FAF7FF,stroke:#6B43A0

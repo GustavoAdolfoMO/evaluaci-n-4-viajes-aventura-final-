@@ -1,120 +1,125 @@
+---
+title: Viajes Aventura — Diagrama de clases
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 16px
+---
 classDiagram
     direction TB
 
     class Persona {
         +int id
+        -str __nombre
         +str usuario
         +str correo
-        +nombre
+        +nombre() str
     }
-
     class Usuario {
         -bytes __huella
-        +validar_contrasena(clave)
-        +permiso_verificado(roles)
+        +validar_contrasena(clave) bool
+        +permiso_verificado(roles) bool
     }
-
-    class Administrador
+    class Administrador {
+        +str rol
+    }
     class AgenteVentas {
+        +str rol
         +int sueldo_base
         +int tasa
         +int comisiones_acumuladas
-        +calcular_comision(precio_total)
+        +calcular_comision(precio_total) int
     }
-    class Cliente
-
+    class Cliente {
+        +str rol
+    }
     class Destino {
         +int id
         +str nombre
         +str pais
         +str ciudad
-        +int costo_base
+        -int __costo_base
         +bool disponible
+        +costo_base() int
     }
-
     class Proveedor {
         +int id
         +str nombre
         +str tipo
-        +int saldo
-        +saldo_despues_de_pago(monto)
+        -int __saldo
+        +saldo_despues_de_pago(monto) int
     }
-
     class ServicioTuristico {
         <<abstract>>
         +int id
         +str nombre
-        +int tarifa
+        +int proveedor_id
+        +int destino_id
+        -int __tarifa
         +int adicional
         +bool activo
         +calcular_precio()* int
     }
-
     class Vuelo {
         +calcular_precio() int
     }
-
     class Alojamiento {
         +calcular_precio() int
     }
-
     class TourAventura {
         +calcular_precio() int
     }
-
     class ComponentePaquete {
         +int servicio_id
         +int proveedor_id
         +int destino_id
+        -int __costo
         +calcular_precio() int
     }
-
     class PaqueteTuristico {
         +int id
         +str nombre
         +date salida
         +date regreso
-        +int cupos
+        -int __cupos
         +int ganancia
         +calcular_costo() int
         +calcular_precio() int
         +cupos_disponibles(bloqueados, vendidos) int
     }
-
     class Pasajero {
         +int id
         +str nombre
     }
-
     class Pago {
         +int monto
         +int agente_id
         +date fecha
     }
-
     class Reserva {
         +int id
         +int cliente_id
         +int paquete_id
         +int agente_id
         +date fecha
-        +int precio_total
-        +int pagado
+        -int __precio_total
+        -int __pagado
         +str estado
-        +saldo
-        +estado_despues_de_pago(pago)
+        +saldo() int
+        +estado_despues_de_pago(pago) str
     }
-
     class Documento {
         +int id
+        +int pasajero_id
         +str tipo
         -bytes __folio
         +date vencimiento
         +date inicio_vigencia
         +bool validado
-        +vigente_para(salida, regreso)
+        +int agente_id
+        +vigente_para(salida, regreso) bool
     }
-
     class LiquidacionSueldo {
         +int agente_id
         +str periodo
@@ -122,8 +127,13 @@ classDiagram
         +int comisiones
         +calcular_total() int
     }
-
-    class BaseDatos
+    class BaseDatos {
+        +autenticar(usuario, clave)
+        +identidad(sesion, roles)
+        +crear_reserva(...)
+        +registrar_pago(...)
+        +cerrar()
+    }
 
     Persona <|-- Usuario
     Usuario <|-- Administrador
@@ -134,24 +144,34 @@ classDiagram
     ServicioTuristico <|-- Alojamiento
     ServicioTuristico <|-- TourAventura
 
-    Proveedor "1" --> "0..*" ServicioTuristico : ofrece
-    Destino "1" --> "0..*" ServicioTuristico : contiene
-    PaqueteTuristico "2..*" --> "0..*" Destino : incluye
-    PaqueteTuristico "1" *-- "1..*" ComponentePaquete : compone
-    ComponentePaquete "1" --> "1" ServicioTuristico : copia condiciones
+    Proveedor "1" -- "0..*" ServicioTuristico : ofrece
+    Destino "1" -- "0..*" ServicioTuristico : servicios
+    PaqueteTuristico "0..*" o-- "2..*" Destino : agrupa
+    PaqueteTuristico "1" *-- "1..*" ComponentePaquete : posee
+    ComponentePaquete "0..*" -- "1" ServicioTuristico : servicio original
 
-    Cliente "1" --> "0..*" Reserva : solicita
-    AgenteVentas "1" --> "0..*" Reserva : administra
-    PaqueteTuristico "1" --> "0..*" Reserva : genera
-    Reserva "1" *-- "1..*" Pasajero : registra
-    Reserva "1" *-- "0..*" Pago : recibe
-    Pasajero "1" --> "0..*" Documento : presenta
-    AgenteVentas "1" --> "0..*" LiquidacionSueldo : recibe
+    Cliente "1" -- "0..*" Reserva : solicita
+    AgenteVentas "1" -- "0..*" Reserva : atiende
+    PaqueteTuristico "1" -- "0..*" Reserva : oferta
+    Reserva "1" *-- "1..*" Pasajero : contiene
+    Reserva "1" -- "0..*" Pago : historial
+    Pasajero "1" -- "0..*" Documento : presenta
+    AgenteVentas "1" -- "0..*" LiquidacionSueldo : recibe
 
-    BaseDatos ..> Persona : instancia
+    BaseDatos ..> AgenteVentas : instancia
+    BaseDatos ..> Usuario : autentica
     BaseDatos ..> Destino : persiste
     BaseDatos ..> Proveedor : persiste
     BaseDatos ..> ServicioTuristico : persiste
     BaseDatos ..> PaqueteTuristico : persiste
     BaseDatos ..> Reserva : persiste
     BaseDatos ..> Documento : persiste
+
+    classDef identidad fill:#E0ECFC,stroke:#1D4E89,color:#142C48
+    classDef catalogo fill:#DFF5E9,stroke:#24754E,color:#143D2A
+    classDef ventas fill:#FEE8D6,stroke:#A75B13,color:#61340C
+    classDef persistencia fill:#F1E9FB,stroke:#6B43A0,color:#3C285B
+    cssClass "Persona,Usuario,Administrador,AgenteVentas,Cliente" identidad
+    cssClass "Destino,Proveedor,ServicioTuristico,Vuelo,Alojamiento,TourAventura,ComponentePaquete,PaqueteTuristico" catalogo
+    cssClass "Reserva,Pasajero,Pago,Documento,LiquidacionSueldo" ventas
+    cssClass "BaseDatos" persistencia
