@@ -1,0 +1,157 @@
+classDiagram
+    direction TB
+
+    class Persona {
+        +int id
+        +str usuario
+        +str correo
+        +nombre
+    }
+
+    class Usuario {
+        -bytes __huella
+        +validar_contrasena(clave)
+        +permiso_verificado(roles)
+    }
+
+    class Administrador
+    class AgenteVentas {
+        +int sueldo_base
+        +int tasa
+        +int comisiones_acumuladas
+        +calcular_comision(precio_total)
+    }
+    class Cliente
+
+    class Destino {
+        +int id
+        +str nombre
+        +str pais
+        +str ciudad
+        +int costo_base
+        +bool disponible
+    }
+
+    class Proveedor {
+        +int id
+        +str nombre
+        +str tipo
+        +int saldo
+        +saldo_despues_de_pago(monto)
+    }
+
+    class ServicioTuristico {
+        <<abstract>>
+        +int id
+        +str nombre
+        +int tarifa
+        +int adicional
+        +bool activo
+        +calcular_precio()* int
+    }
+
+    class Vuelo {
+        +calcular_precio() int
+    }
+
+    class Alojamiento {
+        +calcular_precio() int
+    }
+
+    class TourAventura {
+        +calcular_precio() int
+    }
+
+    class ComponentePaquete {
+        +int servicio_id
+        +int proveedor_id
+        +int destino_id
+        +calcular_precio() int
+    }
+
+    class PaqueteTuristico {
+        +int id
+        +str nombre
+        +date salida
+        +date regreso
+        +int cupos
+        +int ganancia
+        +calcular_costo() int
+        +calcular_precio() int
+        +cupos_disponibles(bloqueados, vendidos) int
+    }
+
+    class Pasajero {
+        +int id
+        +str nombre
+    }
+
+    class Pago {
+        +int monto
+        +int agente_id
+        +date fecha
+    }
+
+    class Reserva {
+        +int id
+        +int cliente_id
+        +int paquete_id
+        +int agente_id
+        +date fecha
+        +int precio_total
+        +int pagado
+        +str estado
+        +saldo
+        +estado_despues_de_pago(pago)
+    }
+
+    class Documento {
+        +int id
+        +str tipo
+        -bytes __folio
+        +date vencimiento
+        +date inicio_vigencia
+        +bool validado
+        +vigente_para(salida, regreso)
+    }
+
+    class LiquidacionSueldo {
+        +int agente_id
+        +str periodo
+        +int sueldo_base
+        +int comisiones
+        +calcular_total() int
+    }
+
+    class BaseDatos
+
+    Persona <|-- Usuario
+    Usuario <|-- Administrador
+    Usuario <|-- AgenteVentas
+    Usuario <|-- Cliente
+
+    ServicioTuristico <|-- Vuelo
+    ServicioTuristico <|-- Alojamiento
+    ServicioTuristico <|-- TourAventura
+
+    Proveedor "1" --> "0..*" ServicioTuristico : ofrece
+    Destino "1" --> "0..*" ServicioTuristico : contiene
+    PaqueteTuristico "2..*" --> "0..*" Destino : incluye
+    PaqueteTuristico "1" *-- "1..*" ComponentePaquete : compone
+    ComponentePaquete "1" --> "1" ServicioTuristico : copia condiciones
+
+    Cliente "1" --> "0..*" Reserva : solicita
+    AgenteVentas "1" --> "0..*" Reserva : administra
+    PaqueteTuristico "1" --> "0..*" Reserva : genera
+    Reserva "1" *-- "1..*" Pasajero : registra
+    Reserva "1" *-- "0..*" Pago : recibe
+    Pasajero "1" --> "0..*" Documento : presenta
+    AgenteVentas "1" --> "0..*" LiquidacionSueldo : recibe
+
+    BaseDatos ..> Persona : instancia
+    BaseDatos ..> Destino : persiste
+    BaseDatos ..> Proveedor : persiste
+    BaseDatos ..> ServicioTuristico : persiste
+    BaseDatos ..> PaqueteTuristico : persiste
+    BaseDatos ..> Reserva : persiste
+    BaseDatos ..> Documento : persiste

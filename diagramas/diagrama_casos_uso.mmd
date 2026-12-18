@@ -1,0 +1,69 @@
+flowchart LR
+    actorAdmin["Administrador"]
+    actorAgent["Agente de ventas"]
+    actorClient["Cliente"]
+
+    subgraph Sistema["Sistema Viajes Aventura"]
+        login(["Iniciar sesión"])
+        registerClient(["Registrar cliente"])
+        registerAgent(["Registrar agente"])
+        manageUsers(["Consultar usuarios"])
+
+        listCatalog(["Consultar destinos y paquetes"])
+        manageDestinations(["Gestionar destinos"])
+        manageProviders(["Gestionar proveedores"])
+        manageServices(["Gestionar servicios"])
+        managePackages(["Gestionar paquetes"])
+        payProvider(["Pagar deuda a proveedor"])
+
+        createBooking(["Crear o solicitar reserva"])
+        viewBookings(["Consultar reservas"])
+        cancelBooking(["Cancelar reserva pendiente"])
+        registerPayment(["Registrar pago de cliente"])
+        manageDocuments(["Registrar y validar documentos"])
+        readyToTravel(["Marcar reserva lista para viajar"])
+
+        viewCommissions(["Consultar comisiones"])
+        settleCommissions(["Generar liquidaciones"])
+        viewAudit(["Consultar bitácora"])
+        viewHistory(["Consultar historial de pagos"])
+    end
+
+    actorAdmin --- login
+    actorAgent --- login
+    actorClient --- login
+
+    actorAdmin --- registerAgent
+    actorAdmin --- manageUsers
+    actorAdmin --- manageDestinations
+    actorAdmin --- manageProviders
+    actorAdmin --- manageServices
+    actorAdmin --- managePackages
+    actorAdmin --- payProvider
+    actorAdmin --- viewBookings
+    actorAdmin --- cancelBooking
+    actorAdmin --- settleCommissions
+    actorAdmin --- viewAudit
+    actorAdmin --- viewHistory
+    actorAdmin --- manageDocuments
+
+    actorAgent --- registerClient
+    actorAgent --- listCatalog
+    actorAgent --- createBooking
+    actorAgent --- viewBookings
+    actorAgent --- cancelBooking
+    actorAgent --- registerPayment
+    actorAgent --- manageDocuments
+    actorAgent --- readyToTravel
+    actorAgent --- viewCommissions
+
+    actorClient --- registerClient
+    actorClient --- listCatalog
+    actorClient --- createBooking
+    actorClient --- viewBookings
+    actorClient --- cancelBooking
+
+    createBooking -.-> viewBookings
+    registerPayment -.-> viewHistory
+    manageDocuments -.-> readyToTravel
+    settleCommissions -.-> viewCommissions
